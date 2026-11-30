@@ -373,9 +373,20 @@
   transition: color 0.15s ease;
 }
 
+[data-theme="dark"] .auth-row a,
+[data-theme="dark"] .forgot-password-btn {
+  color: #38bdf8;
+}
+
 .auth-row a:hover,
 .forgot-password-btn:hover {
   color: #0284c7;
+  text-decoration: underline;
+}
+
+[data-theme="dark"] .auth-row a:hover,
+[data-theme="dark"] .forgot-password-btn:hover {
+  color: #7dd3fc;
   text-decoration: underline;
 }
 

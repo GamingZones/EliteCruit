@@ -3569,8 +3569,15 @@
 }
 
 [data-theme="dark"] .auth-row a,
-[data-theme="dark"] .forgot-link {
+[data-theme="dark"] .forgot-link,
+[data-theme="dark"] .forgot-password-btn {
   color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .forgot-password-btn:hover,
+[data-theme="dark"] .auth-row a:hover {
+  color: #7dd3fc !important;
+  text-decoration: underline !important;
 }
 
 [data-theme="dark"] .login-submit {
