@@ -5661,21 +5661,7 @@ export default function EmployerApplicantManagement() {
                   </div>
                 </div>
 
-                <div className="decision-card-footer">
-                  {decisionModalAction === "approved" ? (
-                    <button
-                      type="button"
-                      className={`decision-schedule-quick-btn ${isSchedulingImmediate ? "active" : ""}`}
-                      disabled={isDecisionSubmitting}
-                      onClick={() => setIsSchedulingImmediate((prev) => !prev)}
-                      title={isSchedulingImmediate ? "Hide interview scheduling card" : "Schedule an interview on the left"}
-                    >
-                      {isSchedulingImmediate ? "Hide Schedule" : "Schedule Interview"}
-                    </button>
-                  ) : (
-                    <div />
-                  )}
-
+                <div className="decision-card-footer" style={{ justifyContent: "flex-end" }}>
                   <div className="decision-footer-actions" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <button
                       type="button"
