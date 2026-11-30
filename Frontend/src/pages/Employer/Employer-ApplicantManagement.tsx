@@ -5346,8 +5346,12 @@ export default function EmployerApplicantManagement() {
         )}
 
         {/* ── DECISION MODAL (ACCEPT / DENY WITH MESSAGE PREFERENCE & OPTIONAL LEFT INTERVIEW CARD) ── */}
-        {decisionModalApps.length > 0 && decisionModalAction && (
-          <div className="decision-modal-overlay" onClick={() => { if (!isDecisionSubmitting) { setDecisionModalApps([]); setIsSchedulingImmediate(false); } }}>
+        {typeof document !== "undefined" && decisionModalApps.length > 0 && decisionModalAction && createPortal(
+          <div
+            className="decision-modal-overlay"
+            style={{ zIndex: 350000 }}
+            onClick={() => { if (!isDecisionSubmitting) { setDecisionModalApps([]); setIsSchedulingImmediate(false); } }}
+          >
             <div className="decision-modal-containers-row" onClick={(e) => e.stopPropagation()}>
               
               {/* CONTAINER 1 (LEFT): SCHEDULE INTERVIEW CARD */}
@@ -5705,7 +5709,8 @@ export default function EmployerApplicantManagement() {
                 </div>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* ── STANDALONE SCHEDULE INTERVIEW MODAL (OPTIONAL INTERVIEW TRACK) ── */}
