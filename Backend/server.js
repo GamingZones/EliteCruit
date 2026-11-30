@@ -5619,7 +5619,7 @@ app.put("/api/applications/:id/status", authenticateToken, requireApplicationDec
         });
       }
 
-      if (isApproved && !hadInterview && !scheduledInterview && !req.body.is_immediate_scheduling) {
+      if (isApproved && !hadInterview && !scheduledInterview && !req.body.is_immediate_scheduling && !req.body.skip_interview) {
         return res.status(400).json({
           message: "Candidate must have a scheduled or conducted interview stage before extending a formal offer.",
           requiresInterview: true,

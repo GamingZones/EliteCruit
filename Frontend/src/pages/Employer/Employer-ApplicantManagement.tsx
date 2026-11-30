@@ -1414,6 +1414,7 @@ export default function EmployerApplicantManagement() {
   const [isDecisionSubmitting, setIsDecisionSubmitting] = useState(false);
   const [warningPopup, setWarningPopup] = useState<string>("");
   const [interviewRequiredApp, setInterviewRequiredApp] = useState<Application | null>(null);
+  const [interviewRequiredApps, setInterviewRequiredApps] = useState<Application[]>([]);
 
   // Unshortlist warning and Cancel Interview Modal state (Pic 4)
   const [unshortlistWarningApp, setUnshortlistWarningApp] = useState<Application | null>(null);
@@ -2349,7 +2350,11 @@ export default function EmployerApplicantManagement() {
     );
   };
 
-  const handleInitiateMultiStatusChange = (apps: Application[], action: "approved" | "denied") => {
+  const handleInitiateMultiStatusChange = (
+    apps: Application[],
+    action: "approved" | "denied",
+    skipInterviewCheck = false
+  ) => {
     const unfinalized = apps.filter((a) => !isFinalizedStatus(a.status));
     if (unfinalized.length === 0) {
       if (apps.length > 0) triggerLockedDecisionWarning(apps[0]);
@@ -2373,25 +2378,22 @@ export default function EmployerApplicantManagement() {
         return;
       }
 
-      const candidatesNeedingInterview = unfinalized.filter((a) => {
-        const hadInt = Boolean(
-          (a as any).had_interview ||
-          (a as any).interview_count > 0 ||
-          (a.status || "").toLowerCase() === "interviewing" ||
-          (a.status || "").toLowerCase() === "interview"
-        );
-        return !hadInt;
-      });
-
-      if (candidatesNeedingInterview.length > 0) {
-        if (candidatesNeedingInterview.length === 1) {
-          setInterviewRequiredApp(candidatesNeedingInterview[0]);
-        } else {
-          setWarningPopup(
-            `Selected candidates must have a scheduled or conducted interview stage before extending formal offers. Please schedule interviews first.`
+      if (!skipInterviewCheck) {
+        const candidatesNeedingInterview = unfinalized.filter((a) => {
+          const hadInt = Boolean(
+            (a as any).had_interview ||
+            (a as any).interview_count > 0 ||
+            (a.status || "").toLowerCase() === "interviewing" ||
+            (a.status || "").toLowerCase() === "interview"
           );
+          return !hadInt;
+        });
+
+        if (candidatesNeedingInterview.length > 0) {
+          setInterviewRequiredApps(unfinalized);
+          setInterviewRequiredApp(candidatesNeedingInterview[0]);
+          return;
         }
-        return;
       }
     }
 
@@ -2723,6 +2725,7 @@ export default function EmployerApplicantManagement() {
               status: decisionModalAction,
               message_type: decisionMessageType,
               message_text: finalMessageText,
+              skip_interview: decisionModalAction === "approved",
             }),
           });
           const data = await res.json().catch(() => ({}));
@@ -6083,9 +6086,15 @@ export default function EmployerApplicantManagement() {
           document.body
         )}
 
-        {/* ── RULE 6 COMPLIANT INTERVIEW STAGE REQUIRED POPUP MODAL ── */}
+        {/* ── RULE 6 COMPLIANT SKIP INTERVIEW CONFIRMATION POPUP MODAL ── */}
         {typeof document !== "undefined" && interviewRequiredApp && createPortal(
-          <div className="system-popup-overlay" onClick={() => setInterviewRequiredApp(null)}>
+          <div
+            className="system-popup-overlay"
+            onClick={() => {
+              setInterviewRequiredApp(null);
+              setInterviewRequiredApps([]);
+            }}
+          >
             <div className="system-popup-card" onClick={(e) => e.stopPropagation()}>
               <div className="system-popup-icon-wrap warning">
                 <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#ca8a04" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -6094,17 +6103,36 @@ export default function EmployerApplicantManagement() {
                   <line x1="12" y1="17" x2="12.01" y2="17" />
                 </svg>
               </div>
-              <h3 className="system-popup-title">Interview Stage Required</h3>
+              <h3 className="system-popup-title">Skip Interview Stage?</h3>
               <p className="system-popup-message">
-                <strong>{interviewRequiredApp.applicant_name}</strong> must have a scheduled or conducted interview stage before extending a formal offer. Would you like to schedule an interview now?
+                Are you sure you want to skip the interview stage and offer the job to{" "}
+                <strong>
+                  {interviewRequiredApps.length > 1
+                    ? `${interviewRequiredApps.length} candidates`
+                    : interviewRequiredApp.applicant_name}
+                </strong>{" "}
+                already?
               </p>
-              <div className="system-popup-actions" style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
+              <div className="system-popup-actions" style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
                 <button
                   type="button"
                   className="system-popup-btn"
                   onClick={() => {
+                    const targets = interviewRequiredApps.length > 0 ? interviewRequiredApps : [interviewRequiredApp];
+                    setInterviewRequiredApp(null);
+                    setInterviewRequiredApps([]);
+                    handleInitiateMultiStatusChange(targets, "approved", true);
+                  }}
+                >
+                  Yes, Skip & Offer
+                </button>
+                <button
+                  type="button"
+                  className="system-popup-btn secondary"
+                  onClick={() => {
                     const target = interviewRequiredApp;
                     setInterviewRequiredApp(null);
+                    setInterviewRequiredApps([]);
                     handleOpenDirectScheduleModal(target);
                   }}
                 >
@@ -6112,9 +6140,12 @@ export default function EmployerApplicantManagement() {
                 </button>
                 <button
                   type="button"
-                  className="system-popup-btn"
-                  style={{ background: "#64748b" }}
-                  onClick={() => setInterviewRequiredApp(null)}
+                  className="system-popup-btn secondary"
+                  style={{ minWidth: "80px" }}
+                  onClick={() => {
+                    setInterviewRequiredApp(null);
+                    setInterviewRequiredApps([]);
+                  }}
                 >
                   Cancel
                 </button>
