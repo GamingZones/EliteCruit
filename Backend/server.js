@@ -896,8 +896,20 @@ const FAQ_TYPES = new Set([
   "Other",
 ]);
 
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, service: "elitecruit-backend" });
+app.get("/api/health", async (_req, res) => {
+  try {
+    const client = await pgPool.connect();
+    const result = await client.query("SELECT 1 AS alive");
+    client.release();
+    res.json({ ok: true, service: "elitecruit-backend", database: "connected" });
+  } catch (err) {
+    res.status(503).json({
+      ok: false,
+      service: "elitecruit-backend",
+      database: "disconnected",
+      error: err.message || String(err),
+    });
+  }
 });
 
 app.get("/api/meta/genders", async (_req, res) => {
@@ -1449,7 +1461,12 @@ app.post("/api/auth/login", async (req, res) => {
     });
   } catch (error) {
     console.error("Login error:", error);
-    res.status(500).json({ message: "Login failed. Please try again." });
+    res.status(500).json({ 
+      message: error?.message?.includes("tenant/user")
+        ? "Database connection failed. Please ensure the database is active."
+        : "Login failed. Please try again.",
+      error: error?.message || String(error) 
+    });
   }
 });
 
@@ -9630,23 +9647,6 @@ if (fs.existsSync(distPath)) {
   });
 }
 
-// Health check endpoint
-app.get("/api/health", async (_req, res) => {
-  try {
-    const client = await pgPool.connect();
-    client.release();
-    res.json({ status: "healthy", database: "connected" });
-  } catch (err) {
-    const isPaused = String(err.message || "").includes("tenant/user") || String(err.message || "").includes("ENOTFOUND");
-    res.status(503).json({
-      status: "database_unreachable",
-      message: isPaused 
-        ? "Database is temporarily paused on Supabase. Please resume the project in the Supabase Dashboard."
-        : "Database is unreachable. Please check database connection.",
-      error: err.message,
-    });
-  }
-});
 
 async function startServer() {
   app.listen(PORT, "0.0.0.0", () => {
