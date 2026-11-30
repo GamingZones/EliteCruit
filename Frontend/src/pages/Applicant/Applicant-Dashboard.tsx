@@ -1961,7 +1961,11 @@ export default function ApplicantDashboard() {
                               offerLetter: app.offer_letter || app.decision_message,
                               startDate: app.start_date || app.invitation_start_date,
                               respondedAt: app.responded_at || app.invitation_responded_at,
-                              decision: app.response_decision || (app.status === "declined" ? "declined" : "accepted"),
+                              decision: (app.response_decision === "accept" || app.response_decision === "accepted" || app.status === "recruited" || app.status === "accepted")
+                                ? "accepted"
+                                : (app.response_decision === "decline" || app.response_decision === "declined" || app.status === "declined")
+                                ? "declined"
+                                : "accepted",
                               defaultTab: "response",
                             });
                           }}
@@ -1982,11 +1986,11 @@ export default function ApplicantDashboard() {
                             openViewLetterModal({
                               title: app.job_title || app.title || "Applied Role",
                               company: app.company_name || "Employer",
-                              letterText: "Congratulations! You have been successfully recruited for this role.",
+                              letterText: app.response_letter || app.invitation_response_letter || "Congratulations! You have been successfully recruited for this role.",
                               offerLetter: app.offer_letter || app.decision_message,
                               startDate: app.start_date || app.invitation_start_date,
                               respondedAt: app.responded_at || app.decided_at,
-                              decision: "accepted",
+                              decision: (app.response_decision === "decline" || app.response_decision === "declined" || app.status === "declined") ? "declined" : "accepted",
                               defaultTab: "offer",
                             });
                           }}
@@ -2329,8 +2333,9 @@ export default function ApplicantDashboard() {
               const err = await res.json().catch(() => ({}));
               throw new Error(err.message || err.detail || "Failed to submit response.");
             }
-            showNotification(`Offer successfully ${action === "accept" ? "accepted" : "declined"}.`, "success");
-            fetchApplicantData();
+            await loadDashboardData(true);
+            window.dispatchEvent(new Event("elitecruit_notif_update"));
+            window.dispatchEvent(new Event("elitecruit_application_update"));
             setAppDecisionModalTarget(null);
           }}
         />
@@ -2338,9 +2343,11 @@ export default function ApplicantDashboard() {
 
       {/* ── FORMAL LETTER VIEWER MODAL (Contains 1st modal Offer Letter + either 2nd modal Decision Form or Candidate Response) ── */}
       {viewLetterModalTarget && (() => {
-        const hasDecision = viewLetterModalTarget.decision === "accepted" || viewLetterModalTarget.decision === "declined";
+        const rawDec = String(viewLetterModalTarget.decision || "").toLowerCase();
+        const isAcc = rawDec === "accepted" || rawDec === "accept";
+        const isDec = rawDec === "declined" || rawDec === "decline";
+        const hasDecision = isAcc || isDec || Boolean(viewLetterModalTarget.letterText && viewLetterModalTarget.letterText.trim());
         const offerText = viewLetterModalTarget.offerLetter || `Dear ${applicantLabel || "Candidate"},\n\nCongratulations! On behalf of ${viewLetterModalTarget.company || "the company"}, we are thrilled to formally extend an offer of employment for the position of "${viewLetterModalTarget.title}".\n\nPlease review this official offer letter and submit your formal response.\n\nWe look forward to welcoming you to our team!`;
-        const isAcc = viewLetterModalTarget.decision === "accepted";
         const responseText = viewLetterModalTarget.letterText || (isAcc
           ? `Dear ${viewLetterModalTarget.company || "Hiring Team"},\n\nThank you for extending the offer for the position of "${viewLetterModalTarget.title}". I am pleased to accept your offer and excited to join the team.\n\nSincerely,\n${applicantLabel || "Candidate"}`
           : `Dear ${viewLetterModalTarget.company || "Hiring Team"},\n\nThank you for considering me for the position of "${viewLetterModalTarget.title}". After careful consideration, I regret to inform you that I must decline this offer.\n\nSincerely,\n${applicantLabel || "Candidate"}`);
@@ -2382,8 +2389,8 @@ export default function ApplicantDashboard() {
                 <div className="view-letter-body-content">
                   <div className="view-letter-meta-row">
                     {viewLetterModalTarget.decision ? (
-                      <span className={`view-letter-badge ${viewLetterModalTarget.decision === "declined" ? "declined" : viewLetterModalTarget.decision === "accepted" ? "accepted" : "extended"}`}>
-                        {viewLetterModalTarget.decision === "declined" ? "Offer Declined" : viewLetterModalTarget.decision === "accepted" ? "Offer Accepted" : "Formal Offer Extended"}
+                      <span className={`view-letter-badge ${isDec ? "declined" : isAcc ? "accepted" : "extended"}`}>
+                        {isDec ? "Offer Declined" : isAcc ? "Offer Accepted" : "Formal Offer Extended"}
                       </span>
                     ) : (
                       <span className="view-letter-badge extended">Formal Offer Extended</span>
@@ -2466,8 +2473,9 @@ export default function ApplicantDashboard() {
                       const err = await res.json().catch(() => ({}));
                       throw new Error(err.message || err.detail || "Failed to submit response.");
                     }
-                    showNotification(`Offer successfully ${action === "accept" ? "accepted" : "declined"}.`, "success");
-                    fetchApplicantData();
+                    await loadDashboardData(true);
+                    window.dispatchEvent(new Event("elitecruit_notif_update"));
+                    window.dispatchEvent(new Event("elitecruit_application_update"));
                     setAppDecisionModalTarget(null);
                     setViewLetterModalTarget(null);
                   }}
@@ -2480,7 +2488,7 @@ export default function ApplicantDashboard() {
                   <div className="view-letter-header" style={{ alignItems: "center" }}>
                     <div>
                       <h3 className="view-letter-title" style={{ fontSize: "1.15rem" }}>
-                        Response Letter ({viewLetterModalTarget.decision === "accepted" ? "Accepted" : "Denied"})
+                        Response Letter ({isAcc ? "Accepted" : "Denied"})
                       </h3>
                     </div>
                     <button
@@ -2733,7 +2741,11 @@ export default function ApplicantDashboard() {
                                       offerLetter: app.offer_letter || app.decision_message,
                                       startDate: app.start_date || app.invitation_start_date,
                                       respondedAt: app.responded_at || app.invitation_responded_at,
-                                      decision: app.response_decision || (app.status === "declined" ? "declined" : "accepted"),
+                                      decision: (app.response_decision === "accept" || app.response_decision === "accepted" || app.status === "recruited" || app.status === "accepted")
+                                        ? "accepted"
+                                        : (app.response_decision === "decline" || app.response_decision === "declined" || app.status === "declined")
+                                        ? "declined"
+                                        : "accepted",
                                       defaultTab: "response",
                                     });
                                   }}
@@ -2753,11 +2765,11 @@ export default function ApplicantDashboard() {
                                     openViewLetterModal({
                                       title: app.job_title || app.title || "Applied Role",
                                       company: app.company_name || "Employer",
-                                      letterText: "Congratulations! You have been successfully recruited for this role.",
+                                      letterText: app.response_letter || app.invitation_response_letter || "Congratulations! You have been successfully recruited for this role.",
                                       offerLetter: app.offer_letter || app.decision_message,
                                       startDate: app.start_date || app.invitation_start_date,
                                       respondedAt: app.responded_at || app.decided_at,
-                                      decision: "accepted",
+                                      decision: (app.response_decision === "decline" || app.response_decision === "declined" || app.status === "declined") ? "declined" : "accepted",
                                       defaultTab: "offer",
                                     });
                                   }}

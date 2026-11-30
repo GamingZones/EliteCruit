@@ -4034,11 +4034,13 @@ export default function Messages() {
 
       {/* ── FORMAL LETTER VIEWER MODAL (Contains 1st modal Offer Letter + either 2nd modal Decision Form or Candidate Response) ── */}
       {viewLetterModalTarget && (() => {
-        const hasDecision = viewLetterModalTarget.decision === "accepted" || viewLetterModalTarget.decision === "declined";
+        const rawDec = String(viewLetterModalTarget.decision || "").toLowerCase();
+        const isAcc = rawDec === "accepted" || rawDec === "accept";
+        const isDec = rawDec === "declined" || rawDec === "decline";
+        const hasDecision = isAcc || isDec || Boolean(viewLetterModalTarget.letterText && viewLetterModalTarget.letterText.trim());
         const matchedJobForLetter = findJobForMessage(viewLetterModalTarget.title, viewLetterModalTarget.jobId);
         const isLetterJobSuspended = matchedJobForLetter?.status === "suspended";
         const offerText = viewLetterModalTarget.offerLetter || `Dear ${applicantLabel || "Candidate"},\n\nCongratulations! On behalf of ${viewLetterModalTarget.company || "the company"}, we are thrilled to formally extend an offer of employment for the position of "${viewLetterModalTarget.title}".\n\nPlease review this official offer letter and submit your formal response.\n\nWe look forward to welcoming you to our team!`;
-        const isAcc = viewLetterModalTarget.decision === "accepted";
         const responseText = viewLetterModalTarget.letterText || (isAcc
           ? `Dear ${viewLetterModalTarget.company || "Hiring Team"},\n\nThank you for extending the offer for the position of "${viewLetterModalTarget.title}". I am pleased to accept your offer and excited to join the team.\n\nSincerely,\n${applicantLabel || "Candidate"}`
           : `Dear ${viewLetterModalTarget.company || "Hiring Team"},\n\nThank you for considering me for the position of "${viewLetterModalTarget.title}". After careful consideration, I regret to inform you that I must decline this offer.\n\nSincerely,\n${applicantLabel || "Candidate"}`);
@@ -4217,7 +4219,7 @@ export default function Messages() {
                   <div className="view-letter-header" style={{ alignItems: "center" }}>
                     <div>
                       <h3 className="view-letter-title" style={{ fontSize: "1.15rem" }}>
-                        Response Letter ({viewLetterModalTarget.decision === "accepted" ? "Accepted" : "Denied"})
+                        Response Letter ({isAcc ? "Accepted" : "Denied"})
                       </h3>
                     </div>
                     <button

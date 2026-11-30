@@ -2450,7 +2450,10 @@ export default function JobDetailsModal({
 
       {/* ── FORMAL LETTER VIEWER MODAL (Contains 1st modal Offer Letter + either 2nd modal Decision Form or Candidate Response) ── */}
       {viewLetterModalTarget && (() => {
-        const hasDecision = viewLetterModalTarget.decision === "accepted" || viewLetterModalTarget.decision === "declined";
+        const rawDec = String(viewLetterModalTarget.decision || "").toLowerCase();
+        const isAcc = rawDec === "accepted" || rawDec === "accept";
+        const isDec = rawDec === "declined" || rawDec === "decline";
+        const hasDecision = isAcc || isDec || Boolean(viewLetterModalTarget.letterText && viewLetterModalTarget.letterText.trim());
         const isLetterJobSuspended = (job as any)?.status === "suspended";
         const sessionUserRole = (() => {
           try {
@@ -2611,7 +2614,7 @@ export default function JobDetailsModal({
                   <div className="view-letter-header" style={{ alignItems: "center" }}>
                     <div>
                       <h3 className="view-letter-title" style={{ fontSize: "1.15rem" }}>
-                        Response Letter ({viewLetterModalTarget.decision === "accepted" ? "Accepted" : "Denied"})
+                        Response Letter ({isAcc ? "Accepted" : "Denied"})
                       </h3>
                     </div>
                     <button
