@@ -3100,10 +3100,11 @@ export default function EmployerApplicantManagement() {
     const isDenied = isDeniedStatus(reviewModalApp.status);
     const isFinalized = isFinalizedStatus(reviewModalApp.status);
     const appStatusLower = (reviewModalApp.status || "").toLowerCase();
-    const isShortlisted = appStatusLower === "shortlisted";
+    const isShortlisted = appStatusLower === "shortlisted" || Boolean((reviewModalApp as any).was_shortlisted);
     const isInterviewing = isInterviewingStatus(reviewModalApp);
     const isInterviewed = isInterviewedStatus(reviewModalApp);
     const canSchedule = isShortlisted || isInterviewing || isInterviewed;
+    const canOffer = isShortlisted || isInterviewing || isInterviewed;
 
     if (isFinalized) {
       const hasResponseLetter = Boolean(reviewModalApp.response_letter);
@@ -3176,15 +3177,17 @@ export default function EmployerApplicantManagement() {
           </button>
         )}
 
-        <button
-          type="button"
-          className="modal-status-word-btn modal-approve-btn"
-          title="Approve & Offer"
-          aria-label="Approve & Offer"
-          onClick={() => handleInitiateStatusChange(reviewModalApp, "approved")}
-        >
-          <span>Approve & Offer</span>
-        </button>
+        {canOffer && (
+          <button
+            type="button"
+            className="modal-status-word-btn modal-approve-btn"
+            title="Approve & Offer"
+            aria-label="Approve & Offer"
+            onClick={() => handleInitiateStatusChange(reviewModalApp, "approved")}
+          >
+            <span>Approve & Offer</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -3979,10 +3982,11 @@ export default function EmployerApplicantManagement() {
 
                                       {(() => {
                                         const appStatusLower = (app.status || "").toLowerCase();
-                                        const isShortlisted = appStatusLower === "shortlisted";
+                                        const isShortlisted = appStatusLower === "shortlisted" || Boolean((app as any).was_shortlisted);
                                         const isInterviewing = isInterviewingStatus(app);
                                         const isInterviewed = isInterviewedStatus(app);
                                         const canSchedule = isShortlisted || isInterviewing || isInterviewed;
+                                        const canOffer = isShortlisted || isInterviewing || isInterviewed;
                                         const isApproved = isApprovedStatus(app.status);
                                         const isDenied = isDeniedStatus(app.status);
                                         const isFinalized = isFinalizedStatus(app.status);
@@ -4060,15 +4064,17 @@ export default function EmployerApplicantManagement() {
                                               </button>
                                             )}
 
-                                            <button
-                                              type="button"
-                                              className="action-btn approve-action-btn approve-btn-icon"
-                                              title="Approve & Extend Offer"
-                                              aria-label="Approve & Extend Offer"
-                                              onClick={() => handleInitiateStatusChange(app, "approved")}
-                                            >
-                                              <RowActionIcon name="approve" />
-                                            </button>
+                                            {canOffer && (
+                                              <button
+                                                type="button"
+                                                className="action-btn approve-action-btn approve-btn-icon"
+                                                title="Approve & Extend Offer"
+                                                aria-label="Approve & Extend Offer"
+                                                onClick={() => handleInitiateStatusChange(app, "approved")}
+                                              >
+                                                <RowActionIcon name="approve" />
+                                              </button>
+                                            )}
 
                                             <button
                                               type="button"
@@ -4526,10 +4532,11 @@ export default function EmployerApplicantManagement() {
                       const isDenied = isDeniedStatus(currentApp.status);
                       const isFinalized = isFinalizedStatus(currentApp.status);
                       const appStatusLower = (currentApp.status || "").toLowerCase();
-                      const isShortlisted = appStatusLower === "shortlisted";
+                      const isShortlisted = appStatusLower === "shortlisted" || Boolean((currentApp as any).was_shortlisted);
                       const isInterviewing = isInterviewingStatus(currentApp);
                       const isInterviewed = isInterviewedStatus(currentApp);
                       const canSchedule = isShortlisted || isInterviewing || isInterviewed;
+                      const canOffer = isShortlisted || isInterviewing || isInterviewed;
 
                       if (isFinalized) {
                         const hasResponseLetter = Boolean(currentApp.response_letter);
@@ -4602,17 +4609,19 @@ export default function EmployerApplicantManagement() {
                             </button>
                           )}
 
-                          <button
-                            type="button"
-                            className="action-btn preview-action-btn approve-action-btn approve-btn-icon"
-                            title="Approve & Extend Offer"
-                            aria-label="Approve & Extend Offer"
-                            onClick={() => {
-                              handleInitiateStatusChange(currentApp, "approved");
-                            }}
-                          >
-                            <RowActionIcon name="approve" />
-                          </button>
+                          {canOffer && (
+                            <button
+                              type="button"
+                              className="action-btn preview-action-btn approve-action-btn approve-btn-icon"
+                              title="Approve & Extend Offer"
+                              aria-label="Approve & Extend Offer"
+                              onClick={() => {
+                                handleInitiateStatusChange(currentApp, "approved");
+                              }}
+                            >
+                              <RowActionIcon name="approve" />
+                            </button>
+                          )}
 
                           <button
                             type="button"
