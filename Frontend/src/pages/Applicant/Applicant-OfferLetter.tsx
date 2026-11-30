@@ -341,6 +341,9 @@ Document Timestamp: ${new Date().toLocaleString()}
 
       localStorage.removeItem(`offer-draft-${currentOffer.id}`);
       setIsReviewModalOpen(false);
+      window.dispatchEvent(new Event("elitecruit_notif_update"));
+      window.dispatchEvent(new Event("elitecruit_application_update"));
+      window.dispatchEvent(new CustomEvent("elitecruit_offer_decision", { detail: { offerId: currentOffer.id, decision: selectedDecision } }));
       setActionFeedback({
         type: "success",
         text: `Your decision to ${selectedDecision.toUpperCase()} the offer has been officially sent to ${currentOffer.company}.`,

@@ -2357,6 +2357,22 @@ export default function EmployerApplicantManagement() {
     }
 
     if (action === "approved") {
+      const candidatesNotShortlisted = unfinalized.filter((a) => {
+        const isShortlisted =
+          Boolean((a as any).was_shortlisted) ||
+          ["shortlisted", "interviewing", "interview", "interviewed"].includes((a.status || "").toLowerCase());
+        return !isShortlisted;
+      });
+
+      if (candidatesNotShortlisted.length > 0) {
+        setWarningPopup(
+          candidatesNotShortlisted.length === 1
+            ? `Candidate must be shortlisted before an employment offer can be extended. Please move the candidate to Shortlisted first.`
+            : `Selected candidate(s) must be shortlisted before an employment offer can be extended. Please ensure all candidates are shortlisted first.`
+        );
+        return;
+      }
+
       const candidatesNeedingInterview = unfinalized.filter((a) => {
         const hadInt = Boolean(
           (a as any).had_interview ||

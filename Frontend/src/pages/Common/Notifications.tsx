@@ -131,6 +131,27 @@ function renderNotificationIcon(type: string, title: string) {
   const t = (type || "").toLowerCase();
   const tt = (title || "").toLowerCase();
 
+  if (t.includes("offer_accepted") || tt.includes("offer accepted") || t.includes("offer_response_accepted")) {
+    return (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="#16a34a">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+      </svg>
+    );
+  }
+  if (t.includes("offer_declined") || tt.includes("offer declined") || t.includes("offer_response_declined")) {
+    return (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="#dc2626">
+        <path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z" />
+      </svg>
+    );
+  }
+  if (t.includes("formal_offer") || tt.includes("job offer") || tt.includes("formal offer") || t.includes("offer")) {
+    return (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="#2563eb">
+        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+      </svg>
+    );
+  }
   if (t.includes("invite") || tt.includes("invitation")) {
     return (
       <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -406,7 +427,13 @@ export default function Notifications() {
     let targetUrl = isEmployer ? "/employer-dashboard" : "/applicant-dashboard";
 
     if (isEmployer) {
-      if (type.includes("invite") || title.includes("invitation") || body.includes("invitation")) {
+      if (type.includes("offer_accepted") || title.includes("offer accepted")) {
+        targetUrl = "/employer-applicant-management#recruitment-list";
+      } else if (type.includes("offer_declined") || title.includes("offer declined")) {
+        targetUrl = "/employer-applicant-management#applicant-screening";
+      } else if (type.includes("offer") || title.includes("offer")) {
+        targetUrl = "/employer-applicant-management#recruitment-list";
+      } else if (type.includes("invite") || title.includes("invitation") || body.includes("invitation")) {
         targetUrl = "/employer-applicant-management#direct-invitations";
       } else if (type.includes("application") || title.includes("application") || body.includes("applied")) {
         targetUrl = "/employer-applicant-management#applicant-screening";
@@ -418,7 +445,9 @@ export default function Notifications() {
         targetUrl = "/feedback";
       }
     } else {
-      if (type.includes("invite") || title.includes("invite") || title.includes("invitation")) {
+      if (type.includes("formal_offer") || type.includes("offer") || title.includes("job offer") || title.includes("formal offer") || title.includes("offer response")) {
+        targetUrl = "/applicant-offer-letter";
+      } else if (type.includes("invite") || title.includes("invite") || title.includes("invitation")) {
         targetUrl = "/applicant-dashboard#section-invitations";
       } else if (type.includes("application") || type.includes("status") || title.includes("shortlisted") || title.includes("approved") || title.includes("denied")) {
         targetUrl = "/applicant-dashboard#section-applications";

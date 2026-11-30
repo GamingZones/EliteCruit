@@ -1332,18 +1332,26 @@ export default function ApplicantDashboard() {
   }, []);
 
   const sortedSmartMatches = useMemo(() => {
-    const unappliedJobs = jobs.filter((job) => !appliedJobIds.includes(job.id));
-    return unappliedJobs
-      .map((job) => ({
-        job,
-        score: calculateJobMatch(job, applicantMatchProfile),
-      }))
-      .filter(({ score }) => {
-        const rec = getApplicantRecommendation(score);
-        return rec?.label === "Recommended";
-      })
-      .sort((a, b) => b.score - a.score)
-      .map(({ job }) => job);
+    const unappliedJobs = jobs.filter((job) => !appliedJobIds.includes(job.id) && job.status === "open");
+    const scoredJobs = unappliedJobs.map((job) => ({
+      job,
+      score: calculateJobMatch(job, applicantMatchProfile),
+    }));
+
+    // 1. High confidence recommendation (score >= 50%)
+    const recommended = scoredJobs.filter(({ score }) => score >= 50);
+    if (recommended.length > 0) {
+      return recommended.sort((a, b) => b.score - a.score).map(({ job }) => job);
+    }
+
+    // 2. Partial / good fit matches (score > 0%)
+    const partialMatches = scoredJobs.filter(({ score }) => score > 0);
+    if (partialMatches.length > 0) {
+      return partialMatches.sort((a, b) => b.score - a.score).map(({ job }) => job);
+    }
+
+    // 3. Fallback: Return open unapplied jobs so smart matches section is never an empty dead end
+    return unappliedJobs.slice(0, 10);
   }, [jobs, appliedJobIds, applicantMatchProfile]);
 
   const dashboardStats: StatCard[] = useMemo(() => [
