@@ -9630,23 +9630,64 @@ if (fs.existsSync(distPath)) {
   });
 }
 
-Promise.resolve()
-  .then(() => initPgDatabase())
-  .then(() => ensureExtendedTables())
-  .then(() => migrateApplicantProfilesRemoveExperience())
-  .then(() => ensureApplicantProfileColumns())
-  .then(() => ensureEmployerProfileColumns())
-  .then(() => ensureJobPostColumns())
-  .then(() => ensureScheduledInterviewColumns())
-  .then(() => syncHistoricalInvitations())
-  .then(() => ensureAdminUser())
-  .then(() => oneTimeResetZakiBothAccounts())
-  .then(() => cleanupErroneousBroadcastInterviewMessages())
-  .then(() => seedAllSystemUserAccounts())
-  .then(() => app.listen(PORT, "0.0.0.0", () => {
+// Health check endpoint
+app.get("/api/health", async (_req, res) => {
+  try {
+    const client = await pgPool.connect();
+    client.release();
+    res.json({ status: "healthy", database: "connected" });
+  } catch (err) {
+    const isPaused = String(err.message || "").includes("tenant/user") || String(err.message || "").includes("ENOTFOUND");
+    res.status(503).json({
+      status: "database_unreachable",
+      message: isPaused 
+        ? "Database is temporarily paused on Supabase. Please resume the project in the Supabase Dashboard."
+        : "Database is unreachable. Please check database connection.",
+      error: err.message,
+    });
+  }
+});
+
+async function startServer() {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`EliteCruit backend running at http://0.0.0.0:${PORT}`);
-  }))
-  .catch((error) => {
-    console.error("Failed to prepare the database:", error);
-    process.exit(1);
   });
+
+  try {
+    await initPgDatabase();
+    await ensureExtendedTables();
+    await migrateApplicantProfilesRemoveExperience();
+    await ensureApplicantProfileColumns();
+    await ensureEmployerProfileColumns();
+    await ensureJobPostColumns();
+    await ensureScheduledInterviewColumns();
+    await syncHistoricalInvitations();
+    await ensureAdminUser();
+    await oneTimeResetZakiBothAccounts();
+    await cleanupErroneousBroadcastInterviewMessages();
+    await seedAllSystemUserAccounts();
+    console.log("Database initialized and all migrations completed successfully.");
+  } catch (error) {
+    console.error("Database connection/initialization warning:", error.message || error);
+    if (String(error.message || "").includes("tenant/user") || String(error.message || "").includes("ENOTFOUND")) {
+      console.warn("⚠️ [SUPABASE PAUSED NOTICE] Your Supabase project appears to be paused. Please visit https://supabase.com/dashboard and click 'Resume Project'.");
+    }
+
+    let retries = 0;
+    const retryInterval = setInterval(async () => {
+      retries += 1;
+      try {
+        console.log(`[DB Retry ${retries}] Attempting to reconnect to PostgreSQL...`);
+        await initPgDatabase();
+        await ensureExtendedTables();
+        await ensureAdminUser();
+        console.log("✅ PostgreSQL reconnected successfully!");
+        clearInterval(retryInterval);
+      } catch {
+        if (retries >= 60) clearInterval(retryInterval);
+      }
+    }, 15000);
+  }
+}
+
+startServer();
