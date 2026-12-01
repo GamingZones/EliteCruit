@@ -444,17 +444,7 @@ export default function AdminJobManagement() {
                   Are you sure you want to suspend <strong>"{statusJobTarget.job.title}"</strong> posted by{" "}
                   <strong>{statusJobTarget.job.company_name}</strong>?
                 </p>
-                <div
-                  style={{
-                    background: "#fffbeb",
-                    border: "1px solid #fde68a",
-                    borderLeft: "4px solid #f59e0b",
-                    borderRadius: "6px",
-                    padding: "10px 12px",
-                    fontSize: "0.86rem",
-                    color: "#92400e",
-                  }}
-                >
+                <div className="admin-suspend-effects-box">
                   <strong>Platform Effects:</strong>
                   <ul style={{ margin: "4px 0 0 16px", padding: 0 }}>
                     <li>The job will be immediately hidden from public job search.</li>

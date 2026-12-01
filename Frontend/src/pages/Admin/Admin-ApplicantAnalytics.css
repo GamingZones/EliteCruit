@@ -6,9 +6,11 @@
 .admin-layout {
   display: flex;
   min-height: 100vh;
+  width: 100%;
   background-color: #f8fafc;
   color: #0f172a;
   font-family: inherit;
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 .admin-main {
@@ -16,6 +18,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  width: 100%;
 }
 
 .appdash-topbar {
@@ -25,6 +28,7 @@
   padding: 1rem 2rem;
   background-color: #ffffff;
   border-bottom: 1px solid #e2e8f0;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
 .appdash-top-left strong {
@@ -73,6 +77,10 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
 }
 
 /* Header Card */
@@ -388,6 +396,129 @@
 .funnel-fill {
   height: 100%;
   border-radius: 6px;
+}
+
+.donut-track-circle {
+  stroke: #e2e8f0;
+}
+
+/* ==========================================================================
+   DARK MODE THEME ISOLATION (Rule 9)
+   ========================================================================== */
+[data-theme="dark"] .admin-applicant-analytics.admin-layout {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .appdash-topbar {
+  background-color: #1e293b;
+  border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .appdash-top-left strong {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .admin-status-pill {
+  background-color: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .admin-role-badge {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .analytics-header-card {
+  border: 1px solid #334155;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .kpi-card {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .kpi-title {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .kpi-value {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .kpi-sub {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .graph-card {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .graph-card-header h3 {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .graph-badge {
+  background-color: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .graph-desc {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .bar-chart-vertical {
+  border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .bar-vertical-track {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .bar-val {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .bar-lbl {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .hbar-label-row span {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .hbar-label-row strong {
+  color: #38bdf8;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .hbar-track {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .donut-track-circle {
+  stroke: #334155;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .legend-info strong {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .legend-info small {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .funnel-name {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .funnel-count {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-applicant-analytics .funnel-track {
+  background-color: #0f172a;
 }
 
 /* ==========================================================================

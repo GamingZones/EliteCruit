@@ -62,7 +62,7 @@ export default function AdminApplicantAnalytics() {
   const maxPipelineCount = Math.max(analytics.applicationPipeline[0]?.count || 1, 1);
 
   return (
-    <div className="admin-layout">
+    <div className="admin-layout admin-applicant-analytics">
       <AdminSidebar activePath="/admin-applicant-analytics" adminName={adminName} />
 
       <main className="admin-main">
@@ -225,7 +225,7 @@ export default function AdminApplicantAnalytics() {
                   return (
                     <div className="donut-chart-container">
                       <svg className="donut-svg" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="38" fill="transparent" stroke="#e2e8f0" strokeWidth="16" />
+                        <circle className="donut-track-circle" cx="50" cy="50" r="38" fill="transparent" strokeWidth="16" />
                         {analytics.workPreferences.map((pref) => {
                           const dash = (pref.percentage / 100) * 238.76;
                           const offset = -cumulative;

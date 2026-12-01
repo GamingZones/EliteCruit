@@ -248,7 +248,7 @@ export default function AdminEmployerManagement() {
               </svg>
               Unregister Demo Accounts
             </button>
-            <a href="/admin-employer-analytics" style={{ fontSize: "0.82rem", fontWeight: 600, color: "#103f65", textDecoration: "none", backgroundColor: "#e2e8f0", padding: "0.3rem 0.75rem", borderRadius: "0.375rem" }}>
+            <a href="/admin-employer-analytics" className="admin-topbar-analytics-link">
               View Employer Analytics
             </a>
             <span className="admin-role-badge">ADMIN</span>
@@ -503,10 +503,10 @@ export default function AdminEmployerManagement() {
                       </span>
                     </div>
                     <div>
-                      <h3 style={{ margin: "0", color: "#01294a", fontSize: "1.15rem" }}>
+                      <h3 className="admin-drawer-profile-name">
                         {inspectingEmployer.business_name || "Company Profile"}
                       </h3>
-                      <p style={{ margin: "2px 0 0 0", color: "#64748b", fontSize: "0.85rem" }}>
+                      <p className="admin-drawer-profile-email">
                         {inspectingEmployer.email}
                       </p>
                       <div style={{ marginTop: "6px" }}>
@@ -522,20 +522,20 @@ export default function AdminEmployerManagement() {
               {/* Company Info */}
               <div className="admin-drawer-section">
                 <h4>Company Information</h4>
-                <div style={{ background: "#f8fafc", padding: "14px", borderRadius: "8px", fontSize: "0.85rem", display: "grid", gap: "6px" }}>
+                <div className="admin-drawer-info-box">
                   <div><strong>Industry:</strong> {inspectingEmployer.industry || "Not specified"}</div>
                   <div><strong>Company Size:</strong> {inspectingEmployer.company_size || "Not specified"}</div>
                   <div><strong>Contact Phone:</strong> {inspectingEmployer.contact_number || "Not provided"}</div>
                   <div><strong>City:</strong> {inspectingEmployer.city || "Not provided"}</div>
                   <div><strong>Full Address:</strong> {inspectingEmployer.company_address || "Not provided"}</div>
-                  <div><strong>Website:</strong> {inspectingEmployer.website ? <a href={inspectingEmployer.website} target="_blank" rel="noreferrer" style={{ color: "#0284c7" }}>{inspectingEmployer.website}</a> : "Not provided"}</div>
+                  <div><strong>Website:</strong> {inspectingEmployer.website ? <a href={inspectingEmployer.website} target="_blank" rel="noreferrer" className="admin-drawer-link">{inspectingEmployer.website}</a> : "Not provided"}</div>
                 </div>
               </div>
 
               {/* Description */}
               <div className="admin-drawer-section">
                 <h4>About Company</h4>
-                <p style={{ margin: 0, fontSize: "0.85rem", color: "#475569", lineHeight: "1.5", background: "#f8fafc", padding: "14px", borderRadius: "8px" }}>
+                <p className="admin-drawer-desc-box">
                   {inspectingEmployer.company_description || "No company description provided."}
                 </p>
               </div>
@@ -544,17 +544,17 @@ export default function AdminEmployerManagement() {
               <div className="admin-drawer-section">
                 <h4>Hiring Activity</h4>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-                  <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "8px", textAlign: "center" }}>
-                    <div style={{ fontSize: "1.2rem", fontWeight: "800", color: "#01294a" }}>
+                  <div className="admin-drawer-metric-box">
+                    <div className="admin-drawer-metric-val">
                       {inspectingEmployer.total_jobs}
                     </div>
-                    <small style={{ color: "#64748b" }}>Jobs Posted</small>
+                    <small className="admin-drawer-metric-lbl">Jobs Posted</small>
                   </div>
-                  <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "8px", textAlign: "center" }}>
-                    <div style={{ fontSize: "1.2rem", fontWeight: "800", color: "#01294a" }}>
+                  <div className="admin-drawer-metric-box">
+                    <div className="admin-drawer-metric-val">
                       {inspectingEmployer.total_applications_received}
                     </div>
-                    <small style={{ color: "#64748b" }}>Applications Received</small>
+                    <small className="admin-drawer-metric-lbl">Applications Received</small>
                   </div>
                 </div>
               </div>
@@ -641,7 +641,7 @@ export default function AdminEmployerManagement() {
         message={
           <div>
             Are you sure you want to completely unregister both presentation accounts?
-            <div style={{ marginTop: "12px", padding: "10px 14px", background: "#f8fafc", borderRadius: "8px", textAlign: "left", fontSize: "0.85rem", border: "1px solid #e2e8f0" }}>
+            <div className="admin-confirm-info-box">
               <div style={{ marginBottom: "4px" }}>
                 <strong>Employer:</strong> <span>zakiablando897@gmail.com</span> (TechNova)
               </div>

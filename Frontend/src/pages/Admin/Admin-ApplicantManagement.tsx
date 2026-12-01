@@ -257,7 +257,7 @@ export default function AdminApplicantManagement() {
               </svg>
               Unregister Demo Accounts
             </button>
-            <a href="/admin-applicant-analytics" style={{ fontSize: "0.82rem", fontWeight: 600, color: "#103f65", textDecoration: "none", backgroundColor: "#e2e8f0", padding: "0.3rem 0.75rem", borderRadius: "0.375rem" }}>
+            <a href="/admin-applicant-analytics" className="admin-topbar-analytics-link">
               View Applicant Analytics
             </a>
             <span className="admin-role-badge">ADMIN</span>
@@ -507,12 +507,12 @@ export default function AdminApplicantManagement() {
                       </span>
                     </div>
                     <div>
-                      <h3 style={{ margin: "0", color: "#01294a", fontSize: "1.15rem" }}>
+                      <h3 className="admin-drawer-profile-name">
                         {inspectingApplicant.first_name
                           ? `${inspectingApplicant.first_name} ${inspectingApplicant.last_name || ""}`
                           : "Candidate Profile"}
                       </h3>
-                      <p style={{ margin: "2px 0 0 0", color: "#64748b", fontSize: "0.85rem" }}>
+                      <p className="admin-drawer-profile-email">
                         {inspectingApplicant.email}
                       </p>
                       <div style={{ marginTop: "6px" }}>
@@ -528,7 +528,7 @@ export default function AdminApplicantManagement() {
               {/* Contact & Location */}
               <div className="admin-drawer-section">
                 <h4>Contact & Location</h4>
-                <div style={{ background: "#f8fafc", padding: "14px", borderRadius: "8px", fontSize: "0.85rem", display: "grid", gap: "6px" }}>
+                <div className="admin-drawer-info-box">
                   <div><strong>Phone:</strong> {inspectingApplicant.phone || "Not provided"}</div>
                   <div><strong>City:</strong> {inspectingApplicant.city || "Not provided"}</div>
                   <div><strong>Address:</strong> {inspectingApplicant.address || "Not provided"}</div>
@@ -667,7 +667,7 @@ export default function AdminApplicantManagement() {
         message={
           <div>
             Are you sure you want to completely unregister both presentation accounts?
-            <div style={{ marginTop: "12px", padding: "10px 14px", background: "#f8fafc", borderRadius: "8px", textAlign: "left", fontSize: "0.85rem", border: "1px solid #e2e8f0" }}>
+            <div className="admin-confirm-info-box">
               <div style={{ marginBottom: "4px" }}>
                 <strong>Employer:</strong> <span>zakiablando897@gmail.com</span> (TechNova)
               </div>

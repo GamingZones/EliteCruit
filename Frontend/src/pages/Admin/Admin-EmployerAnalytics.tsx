@@ -63,7 +63,7 @@ export default function AdminEmployerAnalytics() {
   const adminName = adminUser?.displayName || adminUser?.display_name || "System Administrator";
 
   return (
-    <div className="admin-layout">
+    <div className="admin-layout admin-employer-analytics">
       <AdminSidebar activePath="/admin-employer-analytics" adminName={adminName} />
 
       <main className="admin-main">
@@ -167,7 +167,7 @@ export default function AdminEmployerAnalytics() {
                   return (
                     <div className="emp-donut-container">
                       <svg className="emp-donut-svg" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="38" fill="transparent" stroke="#e2e8f0" strokeWidth="16" />
+                        <circle className="emp-donut-track-circle" cx="50" cy="50" r="38" fill="transparent" strokeWidth="16" />
                         {analytics.industryBreakdown.map((item) => {
                           const dash = (item.percentage / 100) * 238.76;
                           const offset = -cumulative;

@@ -6,9 +6,11 @@
 .admin-layout {
   display: flex;
   min-height: 100vh;
+  width: 100%;
   background-color: #f8fafc;
   color: #0f172a;
   font-family: inherit;
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 .admin-main {
@@ -16,6 +18,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  width: 100%;
 }
 
 .appdash-topbar {
@@ -25,6 +28,7 @@
   padding: 1rem 2rem;
   background-color: #ffffff;
   border-bottom: 1px solid #e2e8f0;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
 .appdash-top-left strong {
@@ -73,6 +77,10 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
 }
 
 /* Header Card */
@@ -392,6 +400,133 @@
 .status-progress-fill {
   height: 100%;
   border-radius: 4px;
+}
+
+.emp-donut-track-circle {
+  stroke: #e2e8f0;
+}
+
+/* ==========================================================================
+   DARK MODE THEME ISOLATION (Rule 9)
+   ========================================================================== */
+[data-theme="dark"] .admin-employer-analytics.admin-layout {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .admin-employer-analytics .appdash-topbar {
+  background-color: #1e293b;
+  border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .admin-employer-analytics .appdash-top-left strong {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-employer-analytics .admin-status-pill {
+  background-color: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .admin-employer-analytics .admin-role-badge {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-analytics-header-card {
+  border: 1px solid #334155;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-kpi-card {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-kpi-title {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-kpi-value {
+  color: #38bdf8;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-kpi-sub {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-graph-card {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-graph-header h3 {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-graph-badge {
+  background-color: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-graph-desc {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-donut-track-circle {
+  stroke: #334155;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-legend-info strong {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-legend-info small {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-bar-vertical {
+  border-bottom-color: #334155;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-bar-vtrack {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-bar-vval {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-bar-vlbl {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-hbar-meta span {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-hbar-meta strong {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .admin-employer-analytics .emp-hbar-track {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .admin-employer-analytics .status-ratio-box {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .admin-employer-analytics .status-ratio-lbl {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .admin-employer-analytics .status-ratio-val {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .admin-employer-analytics .status-progress-track {
+  background-color: #1e293b;
 }
 
 /* ==========================================================================

@@ -122,7 +122,7 @@ export default function AdminDashboard() {
   const adminName = adminUser?.displayName || adminUser?.display_name || "System Administrator";
 
   return (
-    <div className="admin-layout">
+    <div className="admin-layout admin-dashboard-page">
       {/* Reusable Admin Sidebar */}
       <AdminSidebar activePath="/admin-dashboard" adminName={adminName} />
 
@@ -256,7 +256,7 @@ export default function AdminDashboard() {
               </div>
 
               <div className="overview-bars-section">
-                <strong style={{ fontSize: "0.85rem", color: "#01294a" }}>Top Registered Competencies</strong>
+                <strong className="overview-bars-title">Top Registered Competencies</strong>
                 {isLoading ? (
                   <p style={{ fontSize: "0.82rem", color: "#94a3b8", margin: 0 }}>Loading live metrics...</p>
                 ) : !applicantData || applicantData.skillsSupply.length === 0 ? (
@@ -309,7 +309,7 @@ export default function AdminDashboard() {
               </div>
 
               <div className="overview-bars-section">
-                <strong style={{ fontSize: "0.85rem", color: "#01294a" }}>Job Openings by Municipal Hub</strong>
+                <strong className="overview-bars-title">Job Openings by Municipal Hub</strong>
                 {isLoading ? (
                   <p style={{ fontSize: "0.82rem", color: "#94a3b8", margin: 0 }}>Loading live metrics...</p>
                 ) : !employerData || employerData.jobLocations.length === 0 ? (
@@ -353,7 +353,7 @@ export default function AdminDashboard() {
         message={
           <div>
             Are you sure you want to completely unregister both presentation accounts?
-            <div style={{ marginTop: "12px", padding: "10px 14px", background: "#f8fafc", borderRadius: "8px", textAlign: "left", fontSize: "0.85rem", border: "1px solid #e2e8f0" }}>
+            <div className="admin-confirm-info-box">
               <div style={{ marginBottom: "4px" }}>
                 <strong>Employer:</strong> <span>zakiablando897@gmail.com</span> (TechNova)
               </div>
