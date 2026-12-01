@@ -261,13 +261,13 @@ export default function EmployerDetailsModal({
     ? employer.company_cover_path.startsWith("http") || employer.company_cover_path.startsWith("/api")
       ? employer.company_cover_path
       : empUserId ? `/api/employers/${empUserId}/cover` : null
-    : empUserId ? `/api/employers/${empUserId}/cover` : null;
+    : null;
 
   const logoSrc = employer.company_logo_path
     ? employer.company_logo_path.startsWith("http") || employer.company_logo_path.startsWith("/api")
       ? employer.company_logo_path
       : empUserId ? `/api/employers/${empUserId}/logo` : null
-    : empUserId ? `/api/employers/${empUserId}/logo` : null;
+    : null;
 
   const toggleFaq = (id: number | string) => {
     setExpandedFaqIds((prev) =>

@@ -815,15 +815,28 @@ export default function ApplicantDashboard() {
         if (Array.isArray(data?.jobPosts)) {
           const mapped: JobCard[] = data.jobPosts.map((row: any, index: number) => ({
             id: Number(row.id),
-            title: row.title || "Untitled Role",
-            company: row.company || "EliteCruit Partner",
-            location: formatLocationWithCavite(row.location || "Cavite"),
-            description: row.description || "",
-            workArrangement: row.work_arrangement || "On-Site",
-            experienceLevel: row.experience_level || "Mid-Level",
-            salaryRange: row.salary_range || "Competitive",
-            status: row.status || "open",
-            requirements: parseCompetencyDisplayTags(row.requirements),
+            title: row.title || "Untitled Job",
+            company: row.company_name || row.company || "Employer",
+            location: formatLocationWithCavite(row.location || row.company_address),
+            summary: row.description || "No job description provided yet.",
+            salary: formatSalaryRange(row.salary_min ?? null, row.salary_max ?? null, row.hide_salary),
+            salaryMin: Number.isFinite(Number(row.salary_min)) ? Number(row.salary_min) : 0,
+            setup: row.work_arrangement || "Flexible",
+            experienceLevel: row.experience_level || null,
+            status: row.status === "closed" ? "closed" : "open",
+            closeDate: row.close_date || "-",
+            applicationLimit: Number.isFinite(Number(row.application_limit)) ? Number(row.application_limit) : 0,
+            applicantCount: Number.isFinite(Number(row.applicant_count)) ? Number(row.applicant_count) : 0,
+            qualifications: row.qualifications || "Not provided",
+            certifications: row.certifications || "Not provided",
+            responsibilities: row.responsibilities || "Not provided",
+            skillTags: parseCompetencyDisplayTags(row.required_skills, "skills"),
+            qualTags: parseCompetencyDisplayTags(row.qualifications, "qualifications"),
+            certTags: parseCompetencyDisplayTags(row.certifications, "certifications"),
+            jobType: row.work_arrangement === "Remote" ? "Remote" : "Full-time",
+            functionGroup: "General",
+            distance: "Cavite",
+            badges: parseCompetencyDisplayTags(row.required_skills, "skills"),
             urgent: Boolean(Number(row.is_urgent || 0)),
             createdAt: typeof row.created_at === "string" ? row.created_at : null,
             createdRank: index,
@@ -2865,7 +2878,6 @@ export default function ApplicantDashboard() {
             onClose={() => {
               setDetailsJob(null);
               setReviewingInv(null);
-              setIsFaqDrawerOpen(false);
               setIsDetailsMessageOpen(false);
             }}
             currentUserId={applicantUserId || undefined}

@@ -3322,13 +3322,13 @@ export default function JobSearch() {
       ? detailsJob.companyCoverPath.startsWith("http") || detailsJob.companyCoverPath.startsWith("/api")
         ? detailsJob.companyCoverPath
         : empUserId ? `/api/employers/${empUserId}/cover` : null
-      : empUserId ? `/api/employers/${empUserId}/cover` : null;
+      : null;
 
     const logoSrc = detailsJob.companyLogoPath
       ? detailsJob.companyLogoPath.startsWith("http") || detailsJob.companyLogoPath.startsWith("/api")
         ? detailsJob.companyLogoPath
         : empUserId ? `/api/employers/${empUserId}/logo` : null
-      : empUserId ? `/api/employers/${empUserId}/logo` : null;
+      : null;
 
     const statusInfo = getJobApplicationStatus(detailsJob.id);
     const isApplying = applyingJobId === detailsJob.id;

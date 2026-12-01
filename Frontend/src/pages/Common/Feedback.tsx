@@ -569,7 +569,7 @@ export default function Feedback() {
           ? (detailsJob.companyLogoPath.startsWith("http") || detailsJob.companyLogoPath.startsWith("/api")
               ? detailsJob.companyLogoPath
               : detailsJob.employerUserId ? `/api/employers/${detailsJob.employerUserId}/logo` : null)
-          : detailsJob.employerUserId ? `/api/employers/${detailsJob.employerUserId}/logo` : null);
+          : null);
 
     return (
       <aside

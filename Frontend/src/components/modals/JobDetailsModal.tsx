@@ -950,17 +950,19 @@ export default function JobDetailsModal({
     );
   };
 
-  const coverSrc = job?.companyCoverPath || job?.company_cover_path
-    ? (job.companyCoverPath || job.company_cover_path)!.startsWith("http") || (job.companyCoverPath || job.company_cover_path)!.startsWith("/api")
-      ? (job.companyCoverPath || job.company_cover_path)!
+  const rawCoverPath = job?.companyCoverPath || job?.company_cover_path;
+  const coverSrc = rawCoverPath
+    ? rawCoverPath.startsWith("http") || rawCoverPath.startsWith("/api")
+      ? rawCoverPath
       : empUserId ? `/api/employers/${empUserId}/cover` : null
-    : empUserId ? `/api/employers/${empUserId}/cover` : null;
+    : null;
 
-  const logoSrc = job?.companyLogoPath || job?.company_logo_path
-    ? (job.companyLogoPath || job.company_logo_path)!.startsWith("http") || (job.companyLogoPath || job.company_logo_path)!.startsWith("/api")
-      ? (job.companyLogoPath || job.company_logo_path)!
+  const rawLogoPath = job?.companyLogoPath || job?.company_logo_path;
+  const logoSrc = rawLogoPath
+    ? rawLogoPath.startsWith("http") || rawLogoPath.startsWith("/api")
+      ? rawLogoPath
       : empUserId ? `/api/employers/${empUserId}/logo` : null
-    : empUserId ? `/api/employers/${empUserId}/logo` : null;
+    : null;
 
   if (!isOpen || !job) return null;
 
