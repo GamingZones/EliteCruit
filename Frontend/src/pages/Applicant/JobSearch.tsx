@@ -3105,7 +3105,7 @@ export default function JobSearch() {
                   ? detailsJob.companyLogoPath.startsWith("http") || detailsJob.companyLogoPath.startsWith("/api")
                     ? detailsJob.companyLogoPath
                     : empUserId ? `/api/employers/${empUserId}/logo` : null
-                  : empUserId ? `/api/employers/${empUserId}/logo` : null;
+                  : null;
                 return (
                   <>
                     {logoSrc ? (
@@ -4047,7 +4047,7 @@ export default function JobSearch() {
                     ? job.companyLogoPath.startsWith("http") || job.companyLogoPath.startsWith("/api")
                       ? job.companyLogoPath
                       : empUserId ? `/api/employers/${empUserId}/logo` : null
-                    : empUserId ? `/api/employers/${empUserId}/logo` : null;
+                    : null;
 
                   return (
                     <article key={job.id} className="result-card">
@@ -4943,8 +4943,6 @@ export default function JobSearch() {
                         ? selectedEmployerDetails.company_logo_path.startsWith("http") || selectedEmployerDetails.company_logo_path.startsWith("/api")
                           ? selectedEmployerDetails.company_logo_path
                           : `/api/employers/${selectedEmployerDetails.employer_user_id}/logo`
-                        : selectedEmployerDetails.employer_user_id
-                        ? `/api/employers/${selectedEmployerDetails.employer_user_id}/logo`
                         : null;
                       return logoSrc ? (
                         <img
