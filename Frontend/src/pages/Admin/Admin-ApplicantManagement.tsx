@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import AdminSidebar from "../../components/AdminSidebar";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import { ApplicantDetailsModal, type CandidateModalData } from "../../components/modals";
 import "./Admin-ApplicantManagement.css";
 import { authFetch, getStoredUser } from "../../utils/auth";
 
@@ -36,8 +37,79 @@ export default function AdminApplicantManagement() {
   const [selectedCity, setSelectedCity] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [inspectingApplicant, setInspectingApplicant] = useState<ApplicantItem | null>(null);
+  const [inspectingApplicantProfile, setInspectingApplicantProfile] = useState<any>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
+
+  const handleOpenApplicantDetails = async (applicant: ApplicantItem) => {
+    setInspectingApplicant(applicant);
+    setInspectingApplicantProfile(null);
+    try {
+      const res = await authFetch(`/api/applicants/${applicant.user_id}/profile`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.profile) {
+          setInspectingApplicantProfile((prev: any) => {
+            void prev;
+            return { ...data.profile, _userId: applicant.user_id };
+          });
+        }
+      }
+    } catch {}
+  };
+
+  const inspectingCandidateModalData: CandidateModalData | null = useMemo(() => {
+    if (!inspectingApplicant) return null;
+    const p =
+      inspectingApplicantProfile && inspectingApplicantProfile._userId === inspectingApplicant.user_id
+        ? inspectingApplicantProfile
+        : null;
+    const firstName = p?.first_name ?? inspectingApplicant.first_name ?? "";
+    const middleName = p?.middle_name ?? inspectingApplicant.middle_name ?? "";
+    const lastName = p?.last_name ?? inspectingApplicant.last_name ?? "";
+    const fullName = [firstName, middleName, lastName].filter(Boolean).join(" ") || inspectingApplicant.email;
+    return {
+      user_id: inspectingApplicant.user_id,
+      applicant_user_id: inspectingApplicant.user_id,
+      id: inspectingApplicant.user_id,
+      applicant_name: fullName,
+      name: fullName,
+      first_name: firstName,
+      last_name: lastName,
+      gender: p?.gender ?? (inspectingApplicant as any).gender,
+      email: p?.email ?? inspectingApplicant.email,
+      phone: p?.phone ?? inspectingApplicant.phone,
+      city: p?.city ?? inspectingApplicant.city,
+      province: p?.province ?? (inspectingApplicant as any).province,
+      address: p?.address ?? inspectingApplicant.address,
+      rating: p?.rating ?? inspectingApplicant.rating,
+      profile_picture_path: p?.profile_picture_path ?? inspectingApplicant.profile_picture_path ?? null,
+      summary: p?.summary,
+      languages: p?.languages,
+      desired_job_title: p?.desired_job_title ?? inspectingApplicant.desired_job_title,
+      target_roles_json: p?.target_roles_json ?? null,
+      hide_salary: p?.hide_salary ?? null,
+      expected_salary: p?.expected_salary ?? inspectingApplicant.expected_salary,
+      expected_salary_min: p?.expected_salary_min ?? null,
+      expected_salary_max: p?.expected_salary_max ?? null,
+      work_arrangement: p?.work_arrangement ?? inspectingApplicant.work_arrangement,
+      preferred_locations: p?.preferred_locations,
+      skills: p?.skills ?? inspectingApplicant.skills,
+      qualifications: p?.qualifications ?? inspectingApplicant.qualifications,
+      certifications: p?.certifications ?? inspectingApplicant.certifications,
+      shs_strand: p?.shs_strand,
+      shs_school: p?.shs_school,
+      shs_grad_year: p?.shs_grad_year,
+      college_course: p?.college_course,
+      college_school: p?.college_school,
+      college_grad_year: p?.college_grad_year,
+      vocational_course: p?.vocational_course,
+      vocational_grad_year: p?.vocational_grad_year,
+      years_of_experience: p?.years_of_experience ?? inspectingApplicant.years_of_experience,
+      work_experience_json: p?.work_experience_json,
+      resume_path: p?.resume_path ?? null,
+    };
+  }, [inspectingApplicant, inspectingApplicantProfile]);
 
   useEffect(() => {
     const stored = getStoredUser();
@@ -222,15 +294,6 @@ export default function AdminApplicantManagement() {
   }, [applicants]);
 
   const adminName = adminUser?.displayName || adminUser?.display_name || "System Administrator";
-
-  const parseTags = (raw?: string) => {
-    if (!raw) return [];
-    try {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    } catch {}
-    return raw.split(",").map((s) => s.trim()).filter(Boolean);
-  };
 
   return (
     <div className="admin-applicant-mgmt admin-layout">
@@ -443,7 +506,7 @@ export default function AdminApplicantManagement() {
                               <button
                                 type="button"
                                 className="admin-btn admin-btn-view"
-                                onClick={() => setInspectingApplicant(applicant)}
+                                onClick={() => handleOpenApplicantDetails(applicant)}
                               >
                                 View
                               </button>
@@ -460,138 +523,26 @@ export default function AdminApplicantManagement() {
         </section>
       </main>
 
-      {/* Applicant Inspection Drawer */}
-      {inspectingApplicant && (
-        <div className="admin-drawer-overlay" onClick={() => setInspectingApplicant(null)}>
-          <div className="admin-drawer-content" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-drawer-head">
-              <h2>Candidate Details</h2>
-              <button
-                type="button"
-                className="admin-drawer-close"
-                onClick={() => setInspectingApplicant(null)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="admin-drawer-body">
-              {/* Profile Card */}
-              {(() => {
-                const modalPicUrl = inspectingApplicant.profile_picture_path
-                  ? (inspectingApplicant.profile_picture_path.startsWith("http") || inspectingApplicant.profile_picture_path.startsWith("/api")
-                      ? inspectingApplicant.profile_picture_path
-                      : `/api/applicants/${inspectingApplicant.user_id}/profile-picture`)
-                  : null;
-                const modalInitials = inspectingApplicant.first_name
-                  ? inspectingApplicant.first_name.charAt(0).toUpperCase()
-                  : inspectingApplicant.email.charAt(0).toUpperCase();
-                return (
-                  <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-                    <div className="admin-user-avatar" style={{ width: "52px", height: "52px", fontSize: "1.2rem", overflow: "hidden", position: "relative" }}>
-                      {modalPicUrl && (
-                        <img
-                          src={modalPicUrl}
-                          alt={inspectingApplicant.first_name || "Applicant"}
-                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                          onError={(e) => {
-                            (e.currentTarget as HTMLElement).style.display = "none";
-                            if (e.currentTarget.nextElementSibling) {
-                              (e.currentTarget.nextElementSibling as HTMLElement).style.display = "inline";
-                            }
-                          }}
-                        />
-                      )}
-                      <span style={{ display: modalPicUrl ? "none" : "inline" }}>
-                        {modalInitials}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="admin-drawer-profile-name">
-                        {inspectingApplicant.first_name
-                          ? `${inspectingApplicant.first_name} ${inspectingApplicant.last_name || ""}`
-                          : "Candidate Profile"}
-                      </h3>
-                      <p className="admin-drawer-profile-email">
-                        {inspectingApplicant.email}
-                      </p>
-                      <div style={{ marginTop: "6px" }}>
-                        <span className={`admin-status-badge ${inspectingApplicant.is_active ? "active" : "suspended"}`}>
-                          {inspectingApplicant.is_active ? "Account Active" : "Account Suspended"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Contact & Location */}
-              <div className="admin-drawer-section">
-                <h4>Contact & Location</h4>
-                <div className="admin-drawer-info-box">
-                  <div><strong>Phone:</strong> {inspectingApplicant.phone || "Not provided"}</div>
-                  <div><strong>City:</strong> {inspectingApplicant.city || "Not provided"}</div>
-                  <div><strong>Address:</strong> {inspectingApplicant.address || "Not provided"}</div>
-                  <div><strong>Expected Salary:</strong> {inspectingApplicant.expected_salary || "Not specified"}</div>
-                  <div><strong>Experience Level:</strong> {inspectingApplicant.years_of_experience || "Not specified"}</div>
-                </div>
-              </div>
-
-              {/* Skills */}
-              <div className="admin-drawer-section">
-                <h4>Skills & Competencies</h4>
-                <div className="admin-tags-wrap">
-                  {parseTags(inspectingApplicant.skills).length > 0 ? (
-                    parseTags(inspectingApplicant.skills).map((skill, i) => (
-                      <span key={i} className="admin-tag-chip">
-                        {skill}
-                      </span>
-                    ))
-                  ) : (
-                    <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>No skills listed.</span>
-                  )}
-                </div>
-              </div>
-
-              {/* Qualifications */}
-              <div className="admin-drawer-section">
-                <h4>Qualifications</h4>
-                <div className="admin-tags-wrap">
-                  {parseTags(inspectingApplicant.qualifications).length > 0 ? (
-                    parseTags(inspectingApplicant.qualifications).map((q, i) => (
-                      <span key={i} className="admin-tag-chip">
-                        {q}
-                      </span>
-                    ))
-                  ) : (
-                    <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>No qualifications listed.</span>
-                  )}
-                </div>
-              </div>
-
-              {/* Certifications */}
-              <div className="admin-drawer-section">
-                <h4>Certifications</h4>
-                <div className="admin-tags-wrap">
-                  {parseTags(inspectingApplicant.certifications).length > 0 ? (
-                    parseTags(inspectingApplicant.certifications).map((c, i) => (
-                      <span key={i} className="admin-tag-chip">
-                        {c}
-                      </span>
-                    ))
-                  ) : (
-                    <span style={{ color: "#94a3b8", fontSize: "0.85rem" }}>No certifications listed.</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Static Bottom Actions */}
-            <div className="admin-drawer-footer">
+      {/* Standardized Applicant Details Modal (Rule 10: Admin Actions via customFooterActions) */}
+      {inspectingApplicant && inspectingCandidateModalData && (
+        <ApplicantDetailsModal
+          isOpen={Boolean(inspectingApplicant)}
+          onClose={() => {
+            setInspectingApplicant(null);
+            setInspectingApplicantProfile(null);
+          }}
+          candidate={inspectingCandidateModalData}
+          hideFloatingTabs={true}
+          hideMatchScore={true}
+          customFooterActions={
+            <>
+              <span className={`admin-status-badge ${inspectingApplicant.is_active ? "active" : "suspended"}`} style={{ margin: 0 }}>
+                {inspectingApplicant.is_active ? "Active" : "Suspended"}
+              </span>
               <button
                 type="button"
                 className={`admin-btn ${inspectingApplicant.is_active ? "admin-btn-suspend" : "admin-btn-activate"}`}
-                style={{ flex: 1, padding: "11px" }}
+                style={{ padding: "8px 16px" }}
                 disabled={isUpdating}
                 onClick={() => handleToggleStatus(inspectingApplicant)}
               >
@@ -600,15 +551,15 @@ export default function AdminApplicantManagement() {
               <button
                 type="button"
                 className="admin-btn admin-btn-reset"
-                style={{ flex: 1, padding: "11px" }}
+                style={{ padding: "8px 16px" }}
                 disabled={isUpdating}
                 onClick={() => handleResetPassword(inspectingApplicant)}
               >
                 Reset Password
               </button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
       )}
 
       {/* DOUBLE VERIFICATION: STATUS TOGGLE MODAL */}

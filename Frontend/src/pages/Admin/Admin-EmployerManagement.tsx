@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import AdminSidebar from "../../components/AdminSidebar";
 import ConfirmationModal from "../../components/ConfirmationModal";
+import { EmployerDetailsModal, type EmployerModalData } from "../../components/modals";
 import "./Admin-EmployerManagement.css";
 import { authFetch, getStoredUser } from "../../utils/auth";
 
@@ -17,7 +18,8 @@ interface EmployerItem {
   city?: string;
   company_address?: string;
   website?: string;
-  company_logo_path?: string;
+  company_logo_path?: string | null;
+  company_cover_path?: string | null;
   total_jobs: number;
   total_applications_received: number;
   rating: string | null;
@@ -32,8 +34,52 @@ export default function AdminEmployerManagement() {
   const [selectedCity, setSelectedCity] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [inspectingEmployer, setInspectingEmployer] = useState<EmployerItem | null>(null);
+  const [inspectingEmployerProfile, setInspectingEmployerProfile] = useState<any>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
+
+  const handleOpenEmployerDetails = async (emp: EmployerItem) => {
+    setInspectingEmployer(emp);
+    setInspectingEmployerProfile(null);
+    try {
+      const res = await authFetch(`/api/employers/${emp.user_id}/profile`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.profile) {
+          setInspectingEmployerProfile({ ...data.profile, _userId: emp.user_id });
+        }
+      }
+    } catch {}
+  };
+
+  const inspectingEmployerModalData: EmployerModalData | null = useMemo(() => {
+    if (!inspectingEmployer) return null;
+    const p =
+      inspectingEmployerProfile && inspectingEmployerProfile._userId === inspectingEmployer.user_id
+        ? inspectingEmployerProfile
+        : null;
+    return {
+      user_id: inspectingEmployer.user_id,
+      id: inspectingEmployer.user_id,
+      employer_user_id: inspectingEmployer.user_id,
+      business_name: p?.business_name ?? inspectingEmployer.business_name ?? "Company Profile",
+      company_name: p?.business_name ?? inspectingEmployer.business_name ?? "Company Profile",
+      company_logo_path: p?.company_logo_path ?? inspectingEmployer.company_logo_path ?? null,
+      company_cover_path: p?.company_cover_path ?? inspectingEmployer.company_cover_path ?? null,
+      industry: p?.industry ?? inspectingEmployer.industry,
+      rating: p?.rating ?? inspectingEmployer.rating,
+      company_description: p?.company_description ?? inspectingEmployer.company_description,
+      description: p?.company_description ?? inspectingEmployer.company_description,
+      business_email: p?.business_email ?? inspectingEmployer.email,
+      email: p?.business_email ?? inspectingEmployer.email,
+      contact_number: p?.contact_number ?? inspectingEmployer.contact_number,
+      phone: p?.contact_number ?? inspectingEmployer.contact_number,
+      website: p?.website ?? inspectingEmployer.website ?? null,
+      company_address: p?.company_address ?? inspectingEmployer.company_address,
+      city: p?.city ?? inspectingEmployer.city,
+      location: p?.company_address ?? p?.city ?? inspectingEmployer.company_address ?? inspectingEmployer.city,
+    };
+  }, [inspectingEmployer, inspectingEmployerProfile]);
 
   useEffect(() => {
     const stored = getStoredUser();
@@ -439,7 +485,7 @@ export default function AdminEmployerManagement() {
                               <button
                                 type="button"
                                 className="admin-btn admin-btn-view"
-                                onClick={() => setInspectingEmployer(emp)}
+                                onClick={() => handleOpenEmployerDetails(emp)}
                               >
                                 View
                               </button>
@@ -456,116 +502,24 @@ export default function AdminEmployerManagement() {
         </section>
       </main>
 
-      {/* Employer Inspection Drawer */}
-      {inspectingEmployer && (
-        <div className="admin-drawer-overlay" onClick={() => setInspectingEmployer(null)}>
-          <div className="admin-drawer-content" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-drawer-head">
-              <h2>Employer Profile</h2>
-              <button
-                type="button"
-                className="admin-drawer-close"
-                onClick={() => setInspectingEmployer(null)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="admin-drawer-body">
-              {/* Profile Card */}
-              {(() => {
-                const modalLogoUrl = inspectingEmployer.company_logo_path
-                  ? (inspectingEmployer.company_logo_path.startsWith("http") || inspectingEmployer.company_logo_path.startsWith("/api")
-                      ? inspectingEmployer.company_logo_path
-                      : `/api/employers/${inspectingEmployer.user_id}/logo`)
-                  : null;
-                const modalInitials = inspectingEmployer.business_name
-                  ? inspectingEmployer.business_name.charAt(0).toUpperCase()
-                  : inspectingEmployer.email.charAt(0).toUpperCase();
-                return (
-                  <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-                    <div className="admin-user-avatar" style={{ width: "52px", height: "52px", fontSize: "1.2rem", overflow: "hidden", position: "relative" }}>
-                      {modalLogoUrl && (
-                        <img
-                          src={modalLogoUrl}
-                          alt={inspectingEmployer.business_name || "Company"}
-                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                          onError={(e) => {
-                            (e.currentTarget as HTMLElement).style.display = "none";
-                            if (e.currentTarget.nextElementSibling) {
-                              (e.currentTarget.nextElementSibling as HTMLElement).style.display = "inline";
-                            }
-                          }}
-                        />
-                      )}
-                      <span style={{ display: modalLogoUrl ? "none" : "inline" }}>
-                        {modalInitials}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="admin-drawer-profile-name">
-                        {inspectingEmployer.business_name || "Company Profile"}
-                      </h3>
-                      <p className="admin-drawer-profile-email">
-                        {inspectingEmployer.email}
-                      </p>
-                      <div style={{ marginTop: "6px" }}>
-                        <span className={`admin-status-badge ${inspectingEmployer.is_active ? "active" : "suspended"}`}>
-                          {inspectingEmployer.is_active ? "Account Active" : "Account Suspended"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Company Info */}
-              <div className="admin-drawer-section">
-                <h4>Company Information</h4>
-                <div className="admin-drawer-info-box">
-                  <div><strong>Industry:</strong> {inspectingEmployer.industry || "Not specified"}</div>
-                  <div><strong>Company Size:</strong> {inspectingEmployer.company_size || "Not specified"}</div>
-                  <div><strong>Contact Phone:</strong> {inspectingEmployer.contact_number || "Not provided"}</div>
-                  <div><strong>City:</strong> {inspectingEmployer.city || "Not provided"}</div>
-                  <div><strong>Full Address:</strong> {inspectingEmployer.company_address || "Not provided"}</div>
-                  <div><strong>Website:</strong> {inspectingEmployer.website ? <a href={inspectingEmployer.website} target="_blank" rel="noreferrer" className="admin-drawer-link">{inspectingEmployer.website}</a> : "Not provided"}</div>
-                </div>
-              </div>
-
-              {/* Description */}
-              <div className="admin-drawer-section">
-                <h4>About Company</h4>
-                <p className="admin-drawer-desc-box">
-                  {inspectingEmployer.company_description || "No company description provided."}
-                </p>
-              </div>
-
-              {/* Hiring Metrics */}
-              <div className="admin-drawer-section">
-                <h4>Hiring Activity</h4>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-                  <div className="admin-drawer-metric-box">
-                    <div className="admin-drawer-metric-val">
-                      {inspectingEmployer.total_jobs}
-                    </div>
-                    <small className="admin-drawer-metric-lbl">Jobs Posted</small>
-                  </div>
-                  <div className="admin-drawer-metric-box">
-                    <div className="admin-drawer-metric-val">
-                      {inspectingEmployer.total_applications_received}
-                    </div>
-                    <small className="admin-drawer-metric-lbl">Applications Received</small>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Static Bottom Actions */}
-            <div className="admin-drawer-footer">
+      {/* Standardized Employer Details Modal (Rule 10: Admin Actions via customFooterActions) */}
+      {inspectingEmployer && inspectingEmployerModalData && (
+        <EmployerDetailsModal
+          isOpen={Boolean(inspectingEmployer)}
+          onClose={() => {
+            setInspectingEmployer(null);
+            setInspectingEmployerProfile(null);
+          }}
+          employer={inspectingEmployerModalData}
+          customFooterActions={
+            <>
+              <span className={`admin-status-badge ${inspectingEmployer.is_active ? "active" : "suspended"}`} style={{ margin: 0, marginRight: "auto" }}>
+                {inspectingEmployer.is_active ? "Active" : "Suspended"}
+              </span>
               <button
                 type="button"
                 className={`admin-btn ${inspectingEmployer.is_active ? "admin-btn-suspend" : "admin-btn-activate"}`}
-                style={{ flex: 1, padding: "11px" }}
+                style={{ padding: "8px 16px" }}
                 disabled={isUpdating}
                 onClick={() => handleToggleStatus(inspectingEmployer)}
               >
@@ -574,15 +528,15 @@ export default function AdminEmployerManagement() {
               <button
                 type="button"
                 className="admin-btn admin-btn-reset"
-                style={{ flex: 1, padding: "11px" }}
+                style={{ padding: "8px 16px" }}
                 disabled={isUpdating}
                 onClick={() => handleResetPassword(inspectingEmployer)}
               >
                 Reset Password
               </button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
       )}
 
       {/* DOUBLE VERIFICATION: EMPLOYER STATUS TOGGLE MODAL */}

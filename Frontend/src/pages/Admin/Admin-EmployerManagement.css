@@ -812,6 +812,30 @@
   color: #ffffff;
 }
 
+[data-theme="dark"] .admin-employer-mgmt .admin-btn-suspend {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.42);
+}
+
+[data-theme="dark"] .admin-employer-mgmt .admin-btn-suspend:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+[data-theme="dark"] .admin-employer-mgmt .admin-btn-activate {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+[data-theme="dark"] .admin-employer-mgmt .admin-btn-activate:hover {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
 [data-theme="dark"] .admin-employer-mgmt .admin-drawer-content {
   background: #1e293b;
   color: #f1f5f9;
